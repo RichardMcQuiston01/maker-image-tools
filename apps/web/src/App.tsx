@@ -25,6 +25,7 @@ import { FilterPanel } from "./components/FilterPanel";
 import { VectorPreview } from "./components/VectorPreview";
 import { LayerPanel } from "./components/LayerPanel";
 import { TextToPathPanel } from "./components/TextToPathPanel";
+import { SvgImportPanel } from "./components/SvgImportPanel";
 import { GcodePanel } from "./components/GcodePanel";
 import { GcodeToolpathPreview } from "./components/GcodeToolpathPreview";
 import { NestingPanel } from "./components/NestingPanel";
@@ -321,6 +322,11 @@ export function App() {
                     onUpdateLayer={handleUpdateLayer}
                   />
                   <TextToPathPanel onAddText={handleAddText} />
+                  <SvgImportPanel
+                    width={image?.width ?? 400}
+                    height={image?.height ?? 400}
+                    onAddPaths={addPathsToFirstLayer}
+                  />
                 </div>
               </div>
 

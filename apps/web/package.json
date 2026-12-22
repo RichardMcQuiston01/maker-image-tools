@@ -12,14 +12,15 @@
   },
   "dependencies": {
     "@maker/ai-inference": "workspace:*",
+    "@maker/generators": "workspace:*",
+    "@maker/machine-control": "workspace:*",
+    "@maker/material-library": "workspace:*",
     "@richardmcquiston01/ai-tools": "workspace:*",
     "@richardmcquiston01/core-image": "workspace:*",
     "@richardmcquiston01/core-vector": "workspace:*",
     "@richardmcquiston01/gcode": "workspace:*",
-    "@maker/generators": "workspace:*",
-    "@maker/machine-control": "workspace:*",
-    "@maker/material-library": "workspace:*",
     "@richardmcquiston01/house-number-generator": "^0.1.0",
+    "@richardmcquiston01/svg-logo-import": "^0.1.0",
     "opentype.js": "^1.3.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
