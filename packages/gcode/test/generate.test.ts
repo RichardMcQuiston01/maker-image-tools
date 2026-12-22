@@ -38,6 +38,43 @@ describe("pathsToGcode", () => {
     expect(result).toBe(expected);
   });
 
+  it("turns the laser off and travels between the outlines of one path", () => {
+    const path: VectorPath = {
+      id: "ring",
+      commands: [
+        { type: "M", point: { x: 0, y: 0 } },
+        { type: "L", point: { x: 10, y: 0 } },
+        { type: "L", point: { x: 10, y: 10 } },
+        { type: "Z" },
+        { type: "M", point: { x: 20, y: 20 } },
+        { type: "L", point: { x: 30, y: 20 } },
+        { type: "Z" },
+      ],
+    };
+
+    const result = pathsToGcode([path]);
+
+    const expected =
+      [
+        ...PREAMBLE,
+        "G0 X0 Y0",
+        "M4 S1000",
+        "G1 X10 Y0 F1000",
+        "G1 X10 Y10",
+        "G1 X0 Y0",
+        "M5",
+        "G0 X20 Y20",
+        "M4 S1000",
+        "G1 X30 Y20 F1000",
+        "G1 X20 Y20",
+        "M5",
+        "G0 X0 Y0",
+        "M5",
+      ].join("\n") + "\n";
+
+    expect(result).toBe(expected);
+  });
+
   it("only emits F on the first G1 of a path with 3+ points", () => {
     const path: VectorPath = {
       id: "p1",
