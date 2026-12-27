@@ -22,6 +22,7 @@ Use it as a web app. You can also install the code libraries by themselves. They
 - Image filters, such as dithering, blur, and sepia.
 - Heightmaps and 3D (STL) files made from gray images.
 - Vector tracing, SVG and DXF files, and shape nesting.
+- SVG logo import: lines and text become solid shapes, using [svg-logo-import](https://www.npmjs.com/package/@richardmcquiston01/svg-logo-import).
 - G-code creation and reading for machine toolpaths.
 - AI tools: background removal, upscaling, auto-crop, and depth.
 - Design generators, material settings, and control of GRBL machines.

@@ -637,6 +637,36 @@ body {
   color: light-dark(#b91c1c, #f87171);
 }
 
+.svg-import-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.svg-import-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.svg-import-panel__hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: light-dark(#555, #bbb);
+}
+
+.svg-import-panel__error {
+  color: light-dark(#b91c1c, #f87171);
+}
+
+.svg-import-panel__warnings {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+  color: light-dark(#92400e, #fbbf24);
+}
+
 .toolpath-section {
   display: grid;
   grid-template-columns: 2fr 1fr;

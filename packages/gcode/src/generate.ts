@@ -46,6 +46,21 @@ function formatCoord(n: number): string {
   return fixed.replace(/\.?0+$/, "") || "0";
 }
 
+/**
+ * Splits a path at each M command, so every outline is cut on its own and the
+ * laser turns off while it travels between them.
+ */
+function splitSubpaths(path: VectorPath): VectorPath[] {
+  const subpaths: VectorPath[] = [];
+  for (const command of path.commands) {
+    if (command.type === "M" || subpaths.length === 0) {
+      subpaths.push({ id: path.id, commands: [] });
+    }
+    subpaths[subpaths.length - 1]!.commands.push(command);
+  }
+  return subpaths;
+}
+
 export function pathsToGcode(paths: VectorPath[], options: GcodeGenerationOptions = {}): string {
   const feedRate = options.feedRate ?? 1000;
   const power = Math.round(options.power ?? 1000);
@@ -56,8 +71,8 @@ export function pathsToGcode(paths: VectorPath[], options: GcodeGenerationOption
 
   const lines: string[] = [...PREAMBLE];
 
-  for (const path of paths) {
-    const points = flattenPath(path, flattenTolerance);
+  for (const subpath of paths.flatMap(splitSubpaths)) {
+    const points = flattenPath(subpath, flattenTolerance);
     if (points.length < 2) continue;
 
     for (let pass = 0; pass < passes; pass++) {
