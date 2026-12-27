@@ -17,6 +17,42 @@ function squarePath(size: number): VectorPath {
 }
 
 describe("offsetPath", () => {
+  it("offsets each outline of a compound path on its own", () => {
+    const path: VectorPath = {
+      id: "two",
+      commands: [
+        ...squarePath(10).commands,
+        ...squarePath(10).commands.map((c) =>
+          c.type === "Z" ? c : { ...c, point: { x: c.point.x + 20, y: c.point.y } },
+        ),
+      ],
+    };
+    const result = offsetPath(path, 1);
+    expect(result).toHaveLength(2);
+    const boxes = result.map(boundingBoxOfPath).sort((a, b) => a.x - b.x);
+    // Two 12 × 12 squares, not one polygon that bridges the 10-unit gap.
+    expect(boxes.map((b) => [b.x, b.width])).toEqual([
+      [expect.closeTo(-1, 1), expect.closeTo(12, 1)],
+      [expect.closeTo(19, 1), expect.closeTo(12, 1)],
+    ]);
+  });
+
+  it("shrinks a hole wound opposite to its outer outline", () => {
+    const hole: VectorPath["commands"] = [
+      { type: "M", point: { x: 4, y: 4 } },
+      { type: "L", point: { x: 4, y: 16 } },
+      { type: "L", point: { x: 16, y: 16 } },
+      { type: "L", point: { x: 16, y: 4 } },
+      { type: "Z" },
+    ];
+    const result = offsetPath({ id: "frame", commands: [...squarePath(20).commands, ...hole] }, 1);
+    const boxes = result.map(boundingBoxOfPath).sort((a, b) => b.width - a.width);
+    expect(boxes).toHaveLength(2);
+    expect(boxes[0]!.width).toBeCloseTo(22, 1);
+    expect(boxes[1]!.x).toBeCloseTo(5, 1);
+    expect(boxes[1]!.width).toBeCloseTo(10, 1);
+  });
+
   it("grows a square outward by roughly the given distance", () => {
     const path = squarePath(10);
     const [result] = offsetPath(path, 2);
