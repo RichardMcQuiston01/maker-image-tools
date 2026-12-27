@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { VectorPath } from "@richardmcquiston01/core-vector";
+import {
+  boundingBoxOfPath,
+  kerfCompensate,
+  type VectorPath,
+} from "@richardmcquiston01/core-vector";
 import { SvgImportPanel } from "../components/SvgImportPanel";
 
 function svgFile(body: string, name = "logo.svg"): File {
@@ -57,6 +61,27 @@ describe("SvgImportPanel", () => {
     expect(b.maxY).toBeCloseTo(95, 1);
     expect((b.minX + b.maxX) / 2).toBeCloseTo(100, 1);
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("keeps a logo's outlines and holes apart under kerf compensation", async () => {
+    const onAddPaths = vi.fn();
+    render(<SvgImportPanel width={100} height={100} onAddPaths={onAddPaths} />);
+    upload(
+      svgFile(
+        '<circle cx="50" cy="50" r="40" fill="none" stroke="#000" stroke-width="10"/>' +
+          '<rect x="45" y="45" width="10" height="10"/>',
+      ),
+    );
+    await waitFor(() => expect(onAddPaths).toHaveBeenCalledOnce());
+    const [paths] = onAddPaths.mock.calls[0] as [VectorPath[]];
+    const outlines = kerfCompensate(paths[0]!, 1).map(boundingBoxOfPath);
+    // Ring outside edge, ring inside edge (a hole) and the square: three
+    // outlines, each moved half the kerf, with no bridges between them.
+    expect(outlines).toHaveLength(3);
+    const widths = outlines.map((b) => b.width).sort((a, b) => b - a);
+    expect(widths[0]).toBeCloseTo(90 + 1, 0);
+    expect(widths[1]).toBeCloseTo(70 - 1, 0);
+    expect(widths[2]).toBeCloseTo(10 + 1, 0);
   });
 
   it("lists warnings about skipped content", async () => {

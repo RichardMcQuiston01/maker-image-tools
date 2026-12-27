@@ -35,8 +35,9 @@ function joinTypeFor(joinType: OffsetOptions["joinType"]): number {
 /**
  * Offsets `path` outward (positive `distance`) or inward (negative
  * `distance`) by `distance` units, using clipper-lib's polygon-offsetting
- * (used here for laser/CNC kerf compensation). The path is flattened to a
- * polyline first, so curves in the input become straight-segment polygons
+ * (used here for laser/CNC kerf compensation). Each outline (subpath) is
+ * offset separately, and an outline wound opposite to the outer one is a
+ * hole. Outlines are flattened to polylines first, so curves in the input become straight-segment polygons
  * in the output. Clipper's offset result is always one or more closed
  * polygons, even for open input, so every returned VectorPath ends with Z.
  */
@@ -46,18 +47,21 @@ export function offsetPath(
   options?: OffsetOptions,
 ): VectorPath[] {
   const scale = options?.scale ?? DEFAULT_SCALE;
-  const closed = options?.closed ?? path.commands[path.commands.length - 1]?.type === "Z";
-
-  const flattened: Point[] = flattenPath(path, 1);
-  const scaledPath: Path = flattened.map((p): IntPoint => ({
-    X: Math.round(p.x * scale),
-    Y: Math.round(p.y * scale),
-  }));
-
   const offset = new ClipperOffset();
   const joinType = joinTypeFor(options?.joinType);
-  const endType = closed ? EndType.etClosedPolygon : EndType.etOpenRound;
-  offset.AddPath(scaledPath, joinType, endType);
+
+  // Offset each outline (M ... Z) on its own path, so the jumps between
+  // outlines don't become edges. Clipper treats holes by their winding.
+  for (const subpath of splitSubpaths(path.commands)) {
+    const closed = options?.closed ?? subpath[subpath.length - 1]?.type === "Z";
+    const flattened: Point[] = flattenPath({ id: path.id, commands: subpath }, 1);
+    if (flattened.length === 0) continue;
+    const scaledPath: Path = flattened.map((p): IntPoint => ({
+      X: Math.round(p.x * scale),
+      Y: Math.round(p.y * scale),
+    }));
+    offset.AddPath(scaledPath, joinType, closed ? EndType.etClosedPolygon : EndType.etOpenRound);
+  }
 
   const solution: Paths = [];
   offset.Execute(solution, distance * scale);
@@ -76,6 +80,15 @@ export function offsetPath(
     commands.push({ type: "Z" });
     return { id: crypto.randomUUID(), commands };
   });
+}
+
+function splitSubpaths(commands: PathCommand[]): PathCommand[][] {
+  const subpaths: PathCommand[][] = [];
+  for (const command of commands) {
+    if (command.type === "M" || subpaths.length === 0) subpaths.push([]);
+    subpaths[subpaths.length - 1]!.push(command);
+  }
+  return subpaths;
 }
 
 export interface KerfCompensateOptions {
